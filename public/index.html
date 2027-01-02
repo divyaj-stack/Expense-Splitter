@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expense Splitter</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6h6l2 3h10v10H3z"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 010 8M18 15c3 .7 4 3 4 6"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 115 .5c-.5 1.500-2.500 1.500-2.500 3.500M12 17h.01"/></symbol></svg>
+<div id="message" role="status" hidden></div>
+
+<main id="auth" hidden>
+  <h1>Expense Splitter</h1>
+  <p class="muted">Split bills with friends, without the confusion.</p>
+  <form id="authForm" class="card">
+    <label>Name (only for sign up)<input id="username" maxlength="40"></label>
+    <label>Email<input type="email" id="email" required></label>
+    <label>Password<input type="password" id="password" minlength="6" required></label>
+    <button id="loginBtn">Log in</button>
+    <button type="button" id="signupBtn" class="outline">Sign up</button>
+  </form>
+</main>
+
+<main id="app" hidden>
+  <section id="home" class="page">
+    <h1 id="hello"></h1>
+    <p id="quote" class="muted"></p>
+    <p id="banner" class="banner" hidden></p>
+    <div class="hero">
+      <span id="heroLabel"></span>
+      <strong id="heroTotal"></strong>
+      <button type="button" id="goAdd">Add expense</button>
+    </div>
+    <div class="tiles">
+      <div class="card"><span>You receive</span><strong id="receive" class="good"></strong></div>
+      <div class="card"><span>You owe</span><strong id="owe" class="bad"></strong></div>
+    </div>
+    <h2>Your groups</h2>
+    <div id="homeGroups"></div>
+
+    <div id="homeGroup">
+      <form id="expenseForm" class="card" autocomplete="off">
+        <h2 id="formTitle">Add expense</h2>
+        <label>Expense name<input id="title" maxlength="80" autocomplete="off"></label>
+        <label>Amount<input id="amount" type="number" step="0.01" min="0" inputmode="decimal"></label>
+        <label>Paid by<select id="payer"></select></label>
+        <label>Split
+          <select id="mode">
+            <option value="equal">Equally</option>
+            <option value="exact">Exact amounts</option>
+            <option value="percent">Percentage</option>
+          </select>
+        </label>
+        <div id="splitRows"></div>
+        <button type="button" id="addList" class="dark-btn">Add to list</button>
+        <button id="saveAll">Save all</button>
+        <button type="button" id="cancelEdit" class="outline" hidden>Cancel edit</button>
+      </form>
+      <div id="pendingBox" class="card" hidden><h2>List (not saved yet)</h2><div id="pending"></div></div>
+      <h2>Each person's share</h2><div id="shares" class="card"></div>
+      <h2>Settle up</h2><div id="settle" class="card"></div>
+      <h2>Member folders</h2><div id="folders"></div>
+    </div>
+    <h2>Recent activity</h2><div id="recent" class="card"></div>
+  </section>
+
+  <section id="groups" class="page" hidden>
+    <h1>Groups</h1>
+    <div class="row between"><h2>Your groups</h2><span id="groupCount" class="muted"></span></div>
+    <div id="groupList"></div>
+    <button type="button" id="showCreate" class="dark-btn">Create new group</button>
+    <form id="createForm" class="card" hidden>
+      <label>Group name<input id="groupName" maxlength="50" required autocomplete="off"></label>
+      <button>Create</button>
+    </form>
+    <div id="selected">
+      <h2 id="selectedTitle"></h2>
+      <div class="row between"><span>Group members</span><span id="memberCount" class="muted"></span></div>
+      <div id="memberList" class="card"></div>
+      <button type="button" id="showAdd" class="outline">Add member</button>
+      <form id="addForm" class="card" hidden>
+        <label>Friend's email<input type="email" id="memberEmail" required></label>
+        <button>Add</button>
+      </form>
+      <h2>Invite friends</h2>
+      <p class="muted">Share a link to invite people to this group.</p>
+      <input id="inviteLink" readonly aria-label="Invite link">
+      <button type="button" id="copyLink" class="outline">Copy invite link</button>
+      <button type="button" id="shareLink" class="outline">Share invitation</button>
+      <button type="button" id="resetLink" class="outline">Make a new link (old one stops)</button>
+      <h2>Group settings</h2>
+      <form id="renameForm" class="card">
+        <label>Group name<input id="renameName" maxlength="50" required autocomplete="off"></label>
+        <button>Save name</button>
+      </form>
+      <button type="button" id="deleteGroup" class="danger">Delete group</button>
+      <button type="button" id="leaveGroup" class="danger">Leave group</button>
+    </div>
+  </section>
+
+  <section id="activity" class="page" hidden>
+    <h1>Activity</h1>
+    <div class="row">
+      <button type="button" class="tab" data-tab="expenses">Expenses</button>
+      <button type="button" class="tab" data-tab="payments">Payments</button>
+      <button type="button" id="searchBtn" class="icon-btn" aria-label="Search"><svg class="icon"><use href="#i-search"/></svg></button>
+    </div>
+    <div id="filters" class="card" hidden>
+      <label>Search<input id="searchText" autocomplete="off" placeholder="Name, person or group"></label>
+      <label>Date<input type="date" id="searchDate"></label>
+      <button type="button" id="clearSearch" class="outline">Clear</button>
+    </div>
+    <div id="swipe">
+      <div id="expensePanel"></div>
+      <div id="paymentPanel" hidden></div>
+    </div>
+    <h2>Monthly spending</h2>
+    <div id="monthly" class="card"></div>
+  </section>
+
+  <section id="profile" class="page" hidden>
+    <h1>Profile</h1>
+    <div class="card">
+      <div class="row between">
+        <div class="row"><span class="avatar"><svg class="icon"><use href="#i-user"/></svg></span><div><b id="myName"></b><br><span class="muted">Personal account</span></div></div>
+        <button type="button" id="editName" class="icon-btn" aria-label="Edit name"><svg class="icon"><use href="#i-edit"/></svg></button>
+      </div>
+      <details class="setting" id="setPersonal">
+        <summary><svg class="icon"><use href="#i-user"/></svg><span>Personal information</span><svg class="icon chev"><use href="#i-chev"/></svg></summary>
+        <div class="setting-body">
+          <form id="nameForm">
+            <label>Name<input id="profileName" maxlength="40" required></label>
+            <p>Email: <span id="profileEmail"></span></p>
+            <button>Save name</button>
+          </form>
+        </div>
+      </details>
+      <details class="setting" id="setNotify">
+        <summary><svg class="icon"><use href="#i-bell"/></svg><span>Notifications</span><svg class="icon chev"><use href="#i-chev"/></svg></summary>
+        <div class="setting-body">
+          <label class="check"><input type="checkbox" id="reminder"> Show a payment reminder on Home</label>
+        </div>
+      </details>
+      <details class="setting" id="setLook">
+        <summary><svg class="icon"><use href="#i-sun"/></svg><span>Appearance and theme</span><svg class="icon chev"><use href="#i-chev"/></svg></summary>
+        <div class="setting-body">
+          <label class="check"><input type="checkbox" id="dark"> Dark mode</label>
+        </div>
+      </details>
+      <details class="setting" id="setExport">
+        <summary><svg class="icon"><use href="#i-down"/></svg><span>Export my data</span><svg class="icon chev"><use href="#i-chev"/></svg></summary>
+        <div class="setting-body">
+          <button type="button" id="csvBtn">Download CSV</button>
+          <button type="button" id="pdfBtn" class="outline">Print or save as PDF</button>
+        </div>
+      </details>
+      <details class="setting" id="setPrivacy">
+        <summary><svg class="icon"><use href="#i-shield"/></svg><span>Privacy and security</span><svg class="icon chev"><use href="#i-chev"/></svg></summary>
+        <div class="setting-body">
+          <p>Only members of a group can see its expenses.</p>
+          <form id="passwordForm">
+            <label>New password<input type="password" id="newPassword" minlength="6" required autocomplete="new-password"></label>
+            <button>Change password</button>
+          </form>
+        </div>
+      </details>
+      <details class="setting" id="setHelp">
+        <summary><svg class="icon"><use href="#i-help"/></svg><span>Help and support</span><svg class="icon chev"><use href="#i-chev"/></svg></summary>
+        <div class="setting-body">
+          <p><b>Add an expense:</b> choose a group on Home, fill the form, press Add to list, then Save all.</p>
+          <p><b>Settle up:</b> after someone pays, press Settle up on that line.</p>
+          <p><b>Remove a member:</b> their balance must be zero first.</p>
+        </div>
+      </details>
+      <button type="button" id="logout" class="danger">Log out</button>
+    </div>
+  </section>
+
+  <nav>
+    <button type="button" data-page="home"><svg class="icon"><use href="#i-home"/></svg><span>Home</span></button>
+    <button type="button" data-page="groups"><svg class="icon"><use href="#i-users"/></svg><span>Groups</span></button>
+    <button type="button" data-page="activity"><svg class="icon"><use href="#i-list"/></svg><span>Activity</span></button>
+    <button type="button" data-page="profile"><svg class="icon"><use href="#i-user"/></svg><span>Profile</span></button>
+  </nav>
+</main>
+<div id="report"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+</body>
+</html>
